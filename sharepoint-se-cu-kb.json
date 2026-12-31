@@ -1,12 +1,12 @@
 {
-  "generated": "2026-11-21",
+  "generated": "2026-12-31",
   "product": "SharePoint Server Subscription Edition",
   "current_recommendation": {
-    "cu": "2026-11",
-    "build": "16.0.20326.20278",
-    "kb": "KB5002945",
+    "cu": "2026-12",
+    "build": "16.0.20326.20440",
+    "kb": "KB5002953",
     "alternative": null,
-    "reason": "Latest monthly security rollup; cumulative (can jump from Aug/Sep/Oct). No fix list in post. Oct CU (contained) fixes v14/v15 event-receiver + taxonomy receiver problems (Stefan 10-22/11-03). New: I-48 Send Email in App Step (flag 60110), I-49 classic grouped list paging (support case/hotfix), I-50 allow-lists. Not fixed: I-45, I-23 (no statement), I-33. RER blocking postponed to Mar 2027 PU; SP2010 workflows + InfoPath removed with 2027-07-13 CU. Stefan leaves Microsoft 2026-12-31.",
+    "reason": "Latest security rollup; cumulative. Fixes I-44 (remove flag 60751) and BDC import. Check Distributed Cache before PSConfig (I-51); I-52 is a false positive. I-48 and I-49 still open. SP2010 workflows/InfoPath removed 2027-07-13 or sooner.",
     "open_issues": [
       "I-17",
       "I-20",
@@ -14,12 +14,14 @@
       "I-33",
       "I-43",
       "I-42",
-      "I-44",
       "I-45",
       "I-47",
       "I-48",
       "I-49",
-      "I-50"
+      "I-50",
+      "I-51",
+      "I-52",
+      "I-53"
     ],
     "preflight": [
       "Enable-SPLegacyWorkflow / Enable-SPWorkflow2013 per site collection (Aug CU+ cmdlets)",
@@ -32,16 +34,69 @@
       "WSS_Logging out of Always On AG during PSConfig",
       "Repair v14/v15 event receivers incl. content types and docid_customProvider_assembly (I-35, I-25)",
       "Keep v14 workflow authorizedTypes (add lines, never edit versions) (I-20/I-44)",
-      "If OOB Page Approval blocked after Oct: ServerDebugFlags.Add(60751) (I-44)",
       "Workflow Manager: client 16.0.20326.20190 on all SP+WFM servers; WorkflowServiceAllowedOutboundHosts (I-47)",
       "Stop processes holding SharePoint DLLs before install (hr=80070005)",
       "Send Email in App Step / users without e-mail: ServerDebugFlags.Add(60110) if needed (I-48)",
       "Inventory classic grouped+paged list views; SqlDataSource Integrated Security strings; taxonomy UNC import hosts (SPAllowedTaxonomyExportImportHosts) (I-49, I-50)",
-      "Re-check v14 authorizedTypes and debug flag 60751 after each CU (I-20, I-44)",
-      "ToolPane is per site collection only; no re-enable after CU (I-36)"
+      "ToolPane is per site collection only; no re-enable after CU (I-36)",
+      "Remove debug flag 60751 after Dec CU (I-44)",
+      "Re-check v14 authorizedTypes after each CU (I-20)",
+      "Verify Get-SPCacheClusterHealth and Remote Registry before PSConfig (I-51)",
+      "SPWFM farms: KB5002799 first; Classic Workflow Manager: flag 53601"
     ]
   },
   "cus": [
+    {
+      "id": "2026-12",
+      "release_date": "2026-12-08",
+      "build": "16.0.20326.20440",
+      "kb": [
+        "KB5002953"
+      ],
+      "stefan_verdict": "recommended",
+      "security_update": true,
+      "features": [],
+      "fixes": [
+        "I-44 ROOT.rules deserialization",
+        "BDC model import with dynamic assembly names",
+        "Text web part Alt+F10 focus",
+        "Narrator column reorder",
+        "Manitoba time zone ID 118"
+      ],
+      "known_issues": [
+        {
+          "id": "I-51",
+          "component": "Distributed Cache / PSConfig",
+          "summary": "PSConfig fails at action 16.0.8.17 (`ReEnforceDistributedCacheTransportSecurity`), \"Failed to connect to hosts in the cluster\". Since Dec CU the error is re-thrown instead of logged (Stefan 12-14); one cause is Remote Registry disabled by GPO",
+          "severity": "high",
+          "introduced_in": "2026-12",
+          "fixed_in": "by_design",
+          "workaround": "Enable Remote Registry; readers also report success with flag 59052 while removing/re-adding the cache instance, then removing the flag; .NET/Windows Dec updates helped one reader"
+        },
+        {
+          "id": "I-52",
+          "component": "Central Admin / Health Analyzer",
+          "summary": "\"Some cache hosts in the Distributed Cache cluster are not running\" although hosts are UP (rule runs as farm account without admin rights, per Microsoft via reader)",
+          "severity": "low",
+          "introduced_in": "2026-12",
+          "fixed_in": null,
+          "workaround": "Verify with `Get-SPCacheHost`, then ignore or disable the rule"
+        },
+        {
+          "id": "I-53",
+          "component": "Search / result sources",
+          "summary": "Importing site-scoped local result sources fails URL validation (`OpenSearchSecurityValidator.ValidateImportAuthTypes`); single reporter, unconfirmed",
+          "severity": "medium",
+          "introduced_in": "2026-11",
+          "fixed_in": null,
+          "workaround": "Set `ConnectionUrlTemplate` in the XML to the site URL; support case"
+        }
+      ],
+      "sources": [
+        "https://blog.stefan-gossner.com/2026/12/08/december-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/",
+        "https://support.microsoft.com/en-us/kb/5002953"
+      ]
+    },
     {
       "id": "2026-11",
       "release_date": "2026-11-10",
@@ -138,8 +193,8 @@
           "severity": "high",
           "summary": "SPDeclarativeWorkflowRulesValidator blocks ROOT.rules (WorkflowCodeTypeReferenceExpression unresolved): OOB Page Approval and event-driven workflows fail to start",
           "introduced_in": "2026-10",
-          "fixed_in": null,
-          "workaround": "ServerDebugFlags.Add(60751); also fixes Nintex/SP2010 approval; instances blocked for days may need restart"
+          "fixed_in": "2026-12",
+          "workaround": "Install Dec 2026 CU, then remove debug flag 60751"
         },
         {
           "id": "I-45",
@@ -1491,8 +1546,8 @@
       "summary": "SPDeclarativeWorkflowRulesValidator blocks ROOT.rules (WorkflowCodeTypeReferenceExpression unresolved): OOB Page Approval and event-driven workflows fail to start",
       "severity": "high",
       "introduced_in": "2026-10",
-      "fixed_in": null,
-      "workaround": "ServerDebugFlags.Add(60751); also fixes Nintex/SP2010 approval; instances blocked for days may need restart"
+      "fixed_in": "2026-12",
+      "workaround": "Install Dec 2026 CU, then remove debug flag 60751"
     },
     {
       "id": "I-45",
@@ -1547,6 +1602,33 @@
       "introduced_in": "2026-10..11",
       "fixed_in": "by_design (a,c)",
       "workaround": "AddGenericAllowedListValue SPAllowedTaxonomyExportImportHosts / WorkflowServiceAllowedOutboundHosts"
+    },
+    {
+      "id": "I-51",
+      "component": "Distributed Cache / PSConfig",
+      "summary": "PSConfig fails at action 16.0.8.17 (`ReEnforceDistributedCacheTransportSecurity`), \"Failed to connect to hosts in the cluster\". Since Dec CU the error is re-thrown instead of logged (Stefan 12-14); one cause is Remote Registry disabled by GPO",
+      "severity": "high",
+      "introduced_in": "2026-12",
+      "fixed_in": "by_design",
+      "workaround": "Enable Remote Registry; readers also report success with flag 59052 while removing/re-adding the cache instance, then removing the flag; .NET/Windows Dec updates helped one reader"
+    },
+    {
+      "id": "I-52",
+      "component": "Central Admin / Health Analyzer",
+      "summary": "\"Some cache hosts in the Distributed Cache cluster are not running\" although hosts are UP (rule runs as farm account without admin rights, per Microsoft via reader)",
+      "severity": "low",
+      "introduced_in": "2026-12",
+      "fixed_in": null,
+      "workaround": "Verify with `Get-SPCacheHost`, then ignore or disable the rule"
+    },
+    {
+      "id": "I-53",
+      "component": "Search / result sources",
+      "summary": "Importing site-scoped local result sources fails URL validation (`OpenSearchSecurityValidator.ValidateImportAuthTypes`); single reporter, unconfirmed",
+      "severity": "medium",
+      "introduced_in": "2026-11",
+      "fixed_in": null,
+      "workaround": "Set `ConnectionUrlTemplate` in the XML to the site URL; support case"
     }
   ],
   "upgrade_matrix": [
@@ -1683,6 +1765,13 @@
       "intermediate_required": false,
       "rationale": "Direct. Adds I-48/I-49. Keep debug flag 60751; re-check v14 authorizedTypes.",
       "blockers": []
+    },
+    {
+      "from": "2026-11 (and any earlier path ending at 2026-11)",
+      "to": "2026-12",
+      "intermediate_required": false,
+      "rationale": "Direct; cumulative. Check I-51 before PSConfig.",
+      "blockers": []
     }
   ],
   "patching_procedure": [
@@ -1706,7 +1795,8 @@
     "fix_perm_script": "https://aka.ms/stefangossner/Fix-SeptemberCU-Permission-Problem.ps1",
     "sep2026_hotfix": "KB5002927 (build 16.0.20326.20158)",
     "oct_2026_cu": "https://support.microsoft.com/en-us/kb/5002927",
-    "nov_2026_cu": "https://support.microsoft.com/en-us/kb/5002945"
+    "nov_2026_cu": "https://support.microsoft.com/en-us/kb/5002945",
+    "dec_2026_cu": "https://support.microsoft.com/en-us/kb/5002953"
   },
   "analysis_revision": {
     "date": "2026-11-21",
@@ -1716,7 +1806,7 @@
   "deprecation_timeline": [
     {
       "date": "2026-07-14/15",
-      "change": "EoS SP2016/2019, SP2010 workflows, InfoPath Forms Services, Basic auth, SPD 2013, Classic WFM"
+      "change": "EoS SP2016/2019, SP2010 workflows, InfoPath Forms Services, Basic auth, SPD 2013, Classic WFM — or sooner if a critical security fix requires it (KB5002953)"
     },
     {
       "date": "2026-08 CU",
@@ -1816,5 +1906,20 @@
       "I-50"
     ],
     "see_md": "5A.8"
+  },
+  "delta_2026-12-31": {
+    "new_posts": [
+      "Dec 2026 SPSE CU",
+      "Dec 2026 PU summary",
+      "Dec 2026 OOS CU",
+      "SP2010 WF/InfoPath may be removed earlier",
+      "OOS security recommendations after 2026-12-31"
+    ],
+    "new_issues": [
+      "I-51",
+      "I-52",
+      "I-53"
+    ],
+    "see_md": "5A.9"
   }
 }
