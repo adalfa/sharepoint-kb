@@ -1921,5 +1921,128 @@
       "I-53"
     ],
     "see_md": "5A.9"
-  }
+  },
+  "debug_flags": [
+    {
+      "flag": 5023,
+      "affects": "InfoPath Forms Services (farm service)",
+      "effect": "Overrides InfoPath retirement so browser form rendering/activation can be re-enabled (SP2010 workflow forms)",
+      "versions": "SPSE",
+      "status": "Keep while InfoPath is needed; feature removed 2027-07-13 or sooner",
+      "security_impact": "Re-enables a retired, unsupported feature",
+      "source_grade": "Official (KB5002945) + Stefan",
+      "source_url": "https://support.microsoft.com/en-us/kb/5002945",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 50008,
+      "affects": "Remote event receivers",
+      "effect": "Temporary workaround for registering RERs by PowerShell without an AppIdentifier; iisreset",
+      "versions": "SPSE (Aug 2026 CU)",
+      "status": "Temporary; performance issues reported",
+      "security_impact": "Relaxes a hardening check",
+      "source_grade": "Reader, citing Microsoft support",
+      "source_url": "https://blog.stefan-gossner.com/2026/08/11/august-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-88580",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 53112,
+      "affects": "Office file save / autosave (OOS), InfoPath form library",
+      "effect": "Works around save failures after July 2023 CU; iisreset",
+      "versions": "SPSE (July 2023 CU)",
+      "status": "Old known-issue workaround; check whether still set and remove after testing",
+      "security_impact": "Not stated",
+      "source_grade": "Official (KB5002424 known issues)",
+      "source_url": "https://support.microsoft.com/en-us/kb/5002424",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 53534,
+      "affects": "User Profile: PictureURL updates",
+      "effect": "Allows the property change that fails with \"not safe\" / SPServiceContext.Current is null; iisreset not needed per later note",
+      "versions": "SP2019, SPSE (Jul 2026 CU)",
+      "status": "Fixed in Aug 2026 CU: remove",
+      "security_impact": "Bypasses a check added in Jul 2026",
+      "source_grade": "Stefan",
+      "source_url": "https://blog.stefan-gossner.com/2026/07/14/sharepoint-security-fixes-released-with-july-2026-pu-and-offered-through-microsoft-update/#comment-78294",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 53601,
+      "affects": "Workflow: Classic Workflow Manager",
+      "effect": "Enables Classic Workflow Manager support; restart IIS and SPTimerV4. Not for SharePoint Workflow Manager",
+      "versions": "2016, 2019, SPSE (from Sep/Oct 2025 CU)",
+      "status": "Required while Classic WFM is used; remove otherwise",
+      "security_impact": "Keeps a legacy product enabled",
+      "source_grade": "Official (KB5002953) + Stefan",
+      "source_url": "https://blog.stefan-gossner.com/2025/10/14/resolved-trending-issue-classic-workflow-manager-workflows-fail-after-september-2025-cu-for-sharepoint/",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 57007,
+      "affects": "BDC / BCS models",
+      "effect": "Re-enables the DotNetAssembly LobSystem type; restart IIS or Search service",
+      "versions": "2016, 2019, SPSE (from Aug 2025 CU)",
+      "status": "By design opt-in",
+      "security_impact": "Re-enables a type disabled for security",
+      "source_grade": "Stefan post",
+      "source_url": "https://blog.stefan-gossner.com/2025/08/12/reenable-support-for-bdc-model-system-type-dotnetassembly-and-webservice/",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 57008,
+      "affects": "BDC / BCS models",
+      "effect": "Re-enables the WebService LobSystem type; restart IIS or Search service",
+      "versions": "2016, 2019, SPSE (from Aug 2025 CU)",
+      "status": "By design opt-in",
+      "security_impact": "Re-enables a type disabled for security",
+      "source_grade": "Stefan post",
+      "source_url": "https://blog.stefan-gossner.com/2025/08/12/reenable-support-for-bdc-model-system-type-dotnetassembly-and-webservice/",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 59025,
+      "affects": "Event receiver assembly validation",
+      "effect": "RevertEventReceiverValidationFix: back to Assembly.Load path so binding redirects apply; iisreset",
+      "versions": "SPSE (Sep 2026 CU)",
+      "status": "Temporary; Oct 2026 CU addresses v14/v15 references, remove",
+      "security_impact": "SECURITY BYPASS (code labels it so)",
+      "source_grade": "Reader-reported, unofficial",
+      "source_url": "https://blog.stefan-gossner.com/2026/09/09/september-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-91141",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 59052,
+      "affects": "Distributed Cache provisioning / PSConfig",
+      "effect": "Allows provisioning or re-adding a cache host",
+      "versions": "SPSE (Aug 2026 CU); readers also used it on Dec 2026 CU",
+      "status": "Remove as soon as provisioning finishes; Stefan 2026-11-21 says the issue is fixed in Oct 2026 CU",
+      "security_impact": "Not stated",
+      "source_grade": "Stefan",
+      "source_url": "https://blog.stefan-gossner.com/2026/09/09/september-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-89117",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 60110,
+      "affects": "Workflow: Send Email in App Step",
+      "effect": "Works around \"sender e-mail address could not be resolved\"",
+      "versions": "SPSE (Nov 2026 CU)",
+      "status": "Still needed on Dec 2026 CU (Stefan 12-08)",
+      "security_impact": "Undoes a change made against spoofing",
+      "source_grade": "Stefan",
+      "source_url": "https://blog.stefan-gossner.com/2026/11/10/november-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-98147",
+      "scope": "farm-wide"
+    },
+    {
+      "flag": 60751,
+      "affects": "SP2010 workflows: rules validator",
+      "effect": "Lets ROOT.rules workflows (Page Approval) start",
+      "versions": "SPSE (Oct 2026 CU)",
+      "status": "Fixed in Dec 2026 CU: remove (one reader disagrees)",
+      "security_impact": "DISABLES A SECURITY FIX (Stefan 12-09)",
+      "source_grade": "Stefan",
+      "source_url": "https://blog.stefan-gossner.com/2026/10/14/october-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-92235",
+      "scope": "farm-wide"
+    }
+  ]
 }

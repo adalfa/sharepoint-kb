@@ -611,6 +611,32 @@ Nintex Forms broken after Jul/Aug/Sep (vendor); Nintex Convert Document action; 
 - **Open, single reporter:** `SuiteNavAllowCustom` not persisting on one Early Release DEV farm (flight 1099085 off); Stefan cannot reproduce.
 - **OOS end of support:** comments conflict (a reader quotes Microsoft Support: extended to 2028-12-31). Stefan only says to contact your CSAM. **Unconfirmed**; verify before relying on the 2026-12-31 date used elsewhere in this KB.
 
+## 5B. ServerDebugFlags reference (as of 2026-12-31)
+
+**Scope of the mechanism:** every flag is stored on the `SPFarm` object, so it applies to the **whole farm**; set it once from any server. The "Affects" column is the functional scope of each flag. No complete official list was found: these are the flags that appear in Stefan Goßner's posts and comments, Microsoft KB articles and the web searches of 2026-12-31. Others may exist. Do not set undocumented numbers.
+
+```powershell
+$farm = Get-SPFarm
+$farm.ServerDebugFlags            # list what is set (audit this after every CU)
+$farm.ServerDebugFlags.Add(<n>);    $farm.Update()
+$farm.ServerDebugFlags.Remove(<n>); $farm.Update()
+# iisreset / restart SPTimerV4 where the flag's row says so
+```
+
+| Flag | Affects | What it does | Versions | Status / when to remove | Security impact | Source |
+|---|---|---|---|---|---|---|
+| `5023` | InfoPath Forms Services (farm service) | Overrides InfoPath retirement so browser form rendering/activation can be re-enabled (SP2010 workflow forms) | SPSE | Keep while InfoPath is needed; feature removed 2027-07-13 or sooner | Re-enables a retired, unsupported feature | [Official (KB5002945) + Stefan](https://support.microsoft.com/en-us/kb/5002945) |
+| `50008` | Remote event receivers | Temporary workaround for registering RERs by PowerShell without an AppIdentifier; iisreset | SPSE (Aug 2026 CU) | Temporary; performance issues reported | Relaxes a hardening check | [Reader, citing Microsoft support](https://blog.stefan-gossner.com/2026/08/11/august-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-88580) |
+| `53112` | Office file save / autosave (OOS), InfoPath form library | Works around save failures after July 2023 CU; iisreset | SPSE (July 2023 CU) | Old known-issue workaround; check whether still set and remove after testing | Not stated | [Official (KB5002424 known issues)](https://support.microsoft.com/en-us/kb/5002424) |
+| `53534` | User Profile: PictureURL updates | Allows the property change that fails with "not safe" / SPServiceContext.Current is null; iisreset not needed per later note | SP2019, SPSE (Jul 2026 CU) | Fixed in Aug 2026 CU: remove | Bypasses a check added in Jul 2026 | [Stefan](https://blog.stefan-gossner.com/2026/07/14/sharepoint-security-fixes-released-with-july-2026-pu-and-offered-through-microsoft-update/#comment-78294) |
+| `53601` | Workflow: Classic Workflow Manager | Enables Classic Workflow Manager support; restart IIS and SPTimerV4. Not for SharePoint Workflow Manager | 2016, 2019, SPSE (from Sep/Oct 2025 CU) | Required while Classic WFM is used; remove otherwise | Keeps a legacy product enabled | [Official (KB5002953) + Stefan](https://blog.stefan-gossner.com/2025/10/14/resolved-trending-issue-classic-workflow-manager-workflows-fail-after-september-2025-cu-for-sharepoint/) |
+| `57007` | BDC / BCS models | Re-enables the DotNetAssembly LobSystem type; restart IIS or Search service | 2016, 2019, SPSE (from Aug 2025 CU) | By design opt-in | Re-enables a type disabled for security | [Stefan post](https://blog.stefan-gossner.com/2025/08/12/reenable-support-for-bdc-model-system-type-dotnetassembly-and-webservice/) |
+| `57008` | BDC / BCS models | Re-enables the WebService LobSystem type; restart IIS or Search service | 2016, 2019, SPSE (from Aug 2025 CU) | By design opt-in | Re-enables a type disabled for security | [Stefan post](https://blog.stefan-gossner.com/2025/08/12/reenable-support-for-bdc-model-system-type-dotnetassembly-and-webservice/) |
+| `59025` | Event receiver assembly validation | RevertEventReceiverValidationFix: back to Assembly.Load path so binding redirects apply; iisreset | SPSE (Sep 2026 CU) | Temporary; Oct 2026 CU addresses v14/v15 references, remove | SECURITY BYPASS (code labels it so) | [Reader-reported, unofficial](https://blog.stefan-gossner.com/2026/09/09/september-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-91141) |
+| `59052` | Distributed Cache provisioning / PSConfig | Allows provisioning or re-adding a cache host | SPSE (Aug 2026 CU); readers also used it on Dec 2026 CU | Remove as soon as provisioning finishes; Stefan 2026-11-21 says the issue is fixed in Oct 2026 CU | Not stated | [Stefan](https://blog.stefan-gossner.com/2026/09/09/september-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-89117) |
+| `60110` | Workflow: Send Email in App Step | Works around "sender e-mail address could not be resolved" | SPSE (Nov 2026 CU) | Still needed on Dec 2026 CU (Stefan 12-08) | Undoes a change made against spoofing | [Stefan](https://blog.stefan-gossner.com/2026/11/10/november-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-98147) |
+| `60751` | SP2010 workflows: rules validator | Lets ROOT.rules workflows (Page Approval) start | SPSE (Oct 2026 CU) | Fixed in Dec 2026 CU: remove (one reader disagrees) | DISABLES A SECURITY FIX (Stefan 12-09) | [Stefan](https://blog.stefan-gossner.com/2026/10/14/october-2026-cu-for-sharepoint-server-subscription-edition-is-available-for-download/#comment-92235) |
+
 ## 6. Upgrade matrix (recommended paths → latest = December 2026 CU)
 
 > **2026-12-31:** every path ends at the **Dec 2026 CU (KB5002953, .20440)**; no new mandatory intermediate. Check I-51 before PSConfig.
